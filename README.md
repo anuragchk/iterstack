@@ -80,23 +80,44 @@ python main.py
 
 Get your Claude API key at [console.anthropic.com](https://console.anthropic.com).
 
-You'll see the Analyst Agent fetch funnel data, run anomaly detection, and output a structured signal ready for the Planner Agent:
+You'll see the full agent loop run end-to-end — Analyst detects an anomaly, Planner generates ranked hypotheses, you approve at the human gate, Executor configures the experiment, and Critic evaluates the results:
 
-```json
-{
-  "anomalies": [
-    {
-      "step": "checkout",
-      "segment": "mobile",
-      "drop_pct": 21.2,
-      "severity": "critical",
-      "summary": "Mobile checkout conversion dropped 21.2% week-over-week"
-    }
-  ],
-  "report_date": "2026-04-30",
-  "data_source": "Mock",
-  "top_priority": "Mobile checkout drop requires immediate investigation"
-}
+```
+🔍 Analyst Agent starting
+   Data source: Mock
+  → Tool: get_funnel_data
+  → Tool: detect_anomalies
+✅ Analyst Agent complete
+
+🧠 Planner Agent starting
+   Top anomaly: Mobile checkout drop requires investigation
+  → Tool: get_historical_experiments
+✅ Planner Agent complete
+
+👤 Human Review Gate
+   Top hypothesis: Reduce mobile checkout form fields
+   Approve? [y/N]: y
+
+⚡ Executor Agent starting
+  → Tool: calculate_sample_size
+  → Tool: create_feature_flag
+✅ Experiment launched: exp_a3f7b9c2
+
+📊 Critic Agent starting
+  → Tool: get_experiment_results
+  → Tool: calculate_significance
+  → Tool: check_guardrails
+✅ Verdict: SHIP_WINNER (lift +6.8%, p=0.003)
+```
+
+Want to skip the human gate for automated runs?
+```bash
+python main.py --skip-hitl
+```
+
+Just want to see the Analyst step (Phase 2 mode)?
+```bash
+python main.py --analyst-only
 ```
 
 ---
@@ -106,10 +127,10 @@ You'll see the Analyst Agent fetch funnel data, run anomaly detection, and outpu
 | Agent | Role | Status |
 |-------|------|--------|
 | 🔍 **Analyst** | Detects funnel anomalies and surfaces the most critical signals | ✅ Built |
-| 🧠 **Planner** | Generates and ranks experiment hypotheses from signals | 🚧 Phase 3 |
-| 👤 **Human Gate** | Approves hypotheses before experiment configuration | 🚧 Phase 5 |
-| ⚡ **Executor** | Configures feature flags, audience segmentation, success metrics | 🚧 Phase 3 |
-| 📊 **Critic** | Monitors live experiments, kills losers early, ships winners | 🚧 Phase 3 |
+| 🧠 **Planner** | Generates and ranks experiment hypotheses from signals | ✅ Built |
+| 👤 **Human Gate** | Approves hypotheses before experiment configuration | ✅ Built (console) |
+| ⚡ **Executor** | Configures feature flags, audience segmentation, success metrics | ✅ Built |
+| 📊 **Critic** | Monitors live experiments, kills losers early, ships winners | ✅ Built |
 | 📝 **Synthesizer** | Writes stakeholder-ready summaries and learning documents | 🚧 Phase 5 |
 
 ---
@@ -118,7 +139,7 @@ You'll see the Analyst Agent fetch funnel data, run anomaly detection, and outpu
 
 - [x] **Phase 1** — Foundations & architecture
 - [x] **Phase 2** — Analyst Agent + Connector Interface
-- [ ] **Phase 3** — Planner Agent + Critic Agent + Executor Agent
+- [x] **Phase 3** — Planner + Executor + Critic Agents (full agent loop)
 - [ ] **Phase 4** — Run Manager + Config System (platform primitives)
 - [ ] **Phase 5** — Synthesizer Agent + Observability + LangGraph orchestration
 - [ ] **Phase 6** — REST API + Dashboard
@@ -141,7 +162,7 @@ Iterstack supports pluggable data sources. Currently shipped:
 | `heap` | 📋 Planned | Phase 7 |
 | `snowflake` | 📋 Planned | Phase 7 (direct warehouse adapter) |
 
-**Want to add a connector?** Implement the [BaseConnector](platform/connectors/base.py) interface — about 30 lines. See [docs/connectors/adding-a-connector.md](docs/connectors/adding-a-connector.md).
+**Want to add a connector?** Implement the [BaseConnector](iter_platform/connectors/base.py) interface — about 30 lines. See [docs/connectors/adding-a-connector.md](docs/connectors/adding-a-connector.md).
 
 ---
 
@@ -190,7 +211,7 @@ iterstack/
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Good first issues:
-- Build the Mixpanel connector (implement [BaseConnector](platform/connectors/base.py))
+- Build the Mixpanel connector (implement [BaseConnector](iter_platform/connectors/base.py))
 - Add example workflows in `examples/`
 - Improve test coverage
 - Documentation improvements

@@ -33,17 +33,26 @@ The first running agent, plus the platform foundation that makes everything else
 
 ---
 
-## Phase 3 — Planner + Critic + Executor Agents 🚧 In Progress
+## Phase 3 — Planner + Executor + Critic Agents ✅ Complete
 
-Complete the core agent engine. After this phase, the full experimentation loop runs end-to-end.
+The full agent loop now runs end-to-end. After this phase, anyone can clone the repo and watch the platform run a complete cycle from anomaly detection to experiment evaluation.
 
-**Plan**
-- `PlannerAgent` — takes Analyst signal, generates ranked experiment hypotheses
-- `CriticAgent` — monitors live experiments, evaluates statistical significance, flags early winners/losers
-- `ExecutorAgent` — configures feature flags, defines audience segmentation, sets success metrics
-- Structured handoff contracts between all agents (formalized as Pydantic schemas)
-- Mixpanel and Amplitude connector implementations
-- Integration tests covering full agent chain
+**Shipped**
+- `PlannerAgent` — takes Analyst signal, generates 3 ranked hypotheses with confidence levels
+- `ExecutorAgent` — configures experiments via mock flag provider, includes power analysis for sample size
+- `CriticAgent` — evaluates live experiments using statistical significance and guardrail checks
+- `experiment_history` tool — historical experiment lookup grounded in realistic past outcomes
+- `flag_provider` — mock feature flag service with the same interface real providers will implement
+- `statistical_tests` tool — two-proportion z-test for significance, guardrail metric monitoring
+- Console-based HITL gate with `--skip-hitl` flag for automated runs
+- Phase 3 integration tests for all deterministic tools
+- Full structured handoff contracts validated at every agent boundary
+
+**What's mocked vs production-ready**
+- Mock data sources (real GA4/Mixpanel/Amplitude in Phase 4)
+- Mock flag provider (real GrowthBook/LaunchDarkly/Statsig in Phase 4)
+- Mock experiment results for the Critic (real warehouse queries in Phase 4)
+- All agent contracts, ReAct loops, and decision logic are production-ready
 
 ---
 
